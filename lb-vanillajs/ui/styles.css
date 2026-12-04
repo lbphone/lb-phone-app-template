@@ -85,3 +85,38 @@ body {
     width: 29rem;
     height: 58.5rem;
 }
+
+#components-list,
+#notification-actions {
+    display: contents;
+}
+
+#garage > .ui-text--largeTitle,
+#garage > .ui-text--description,
+#garage > .ui-search-field {
+    width: 90%;
+}
+
+#garage > .ui-text--largeTitle {
+    margin-bottom: -0.25rem;
+}
+
+#garage > .ui-tab-switcher {
+    align-self: flex-start;
+    margin-left: 5%;
+}
+
+.ui-inset-group > .sliderInput {
+    width: auto;
+    margin: 0.25rem 1rem 0.75rem;
+}
+
+.ui-sheet-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.ui-sheet-body > .ui-text--navTitle {
+    margin-bottom: 1rem;
+}

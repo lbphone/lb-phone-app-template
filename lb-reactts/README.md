@@ -1,48 +1,79 @@
-# LB Phone - TypeScript React Template
+# LB Phone template: React TypeScript
 
-If you don't know how react.js works, you should use the [vanilla js](https://github.com/lbphone/lb-phone-app-template/tree/main/vanilla-js) template instead.
+React with TypeScript: every kit component and every phone helper is typed, so your editor completes props and catches mistakes. New to React? Start with [lb-vanillajs](../lb-vanillajs).
 
-## Installing modules
+<p align="center">
+    <img src="ui/public/screenshot-light.png" width="300" alt="The React TypeScript template in the phone, light mode" />
+    <img src="ui/public/screenshot-dark.png" width="300" alt="The React TypeScript template in the phone, dark mode" />
+</p>
 
-1. Install [node.js](https://nodejs.org/en/download)
-2. CD to the `ui` folder and run `npm i`, wait for it to complete.
+## Set up
 
-## Developing the app
+1. Install [Node.js](https://nodejs.org/) 18 or newer.
+2. Open a terminal in the `ui` folder and run `npm install`.
+3. Run `npm run build`. The page is written to `ui/dist`, which the resource loads.
+4. `ensure` the resource, after `lb-phone`.
 
-1. Run `npm run dev`
-2. Go to `http://localhost:3000` in your browser to see the app in your browser.
-3. Comment out line 25 and uncomment line 24 in client.lua.
-4. Refresh and ensure the resource
+## Work on it in the game
 
-## Building the app
+The UI kit is only given to pages the phone loads from your resource, so test in the game, not on a dev server.
 
-1. Run `npm run build` to build the app. The build will be in the `dist` folder.
-2. Comment out line 24 and uncomment line 25 in client.lua.
-3. Refresh and ensure the resource
+1. Run `npm run watch` in the `ui` folder. Every save rebuilds `ui/dist`.
+2. Close and reopen the app on the phone to load the new build. Restart the resource only when you change Lua.
 
-## UI Kit
+`npm run dev` still opens the page on `http://localhost:3000` in a phone frame, which helps with layout. The kit components show a notice there, because they need the phone.
 
-The demo (`src/App.tsx`) is built with the phone's own components, rendered as normal JSX and typed via `@lbphone/components`:
+## Files
+
+| File | What it does |
+| --- | --- |
+| `config.lua` | The app's identifier, name, description and developer |
+| `client/client.lua` | Adds the app and answers the page |
+| `ui/src/App.tsx` | The Garage app and its Components tab |
+| `ui/src/lb/lbkit.d.ts` | Types for every kit component, shipped by the phone |
+| `ui/src/components.d.ts` | Types for the phone helpers: `components`, `useCamera`, `sendNotification` and more |
+| `ui/src/lb/react.ts` | Gives you the phone's React inside the phone, and the bundled one in a browser |
+| `ui/src/index.tsx` | Waits for the phone, then starts the app |
+| `ui/public/` | The icon and the App Store screenshots |
+
+## How it fits together
+
+- `client.lua` adds the app with `AddCustomApp`, answers the page's NUI callbacks (`getCars`, `findCar`, `drawNotification`) and sends the updated cars with `SendCustomAppMessage` when you type `/refuel`.
+- The page waits for the phone's `componentsLoaded` message before it starts, so the kit and the phone helpers are there when `App.tsx` first renders.
+- Light and dark mode follow the phone: the app reads `getSettings()` and listens to `onSettingsChange`, then sets `data-theme` on the page.
+
+See the [main README](../README.md#phone-components) for what each phone component row calls.
+
+## Use a kit component
 
 ```tsx
-import { GroupHeader, InsetGroup, Row, Toggle } from '@lbphone/components';
+const kit = window.LBKit!;
+const { InsetGroup, Row, IconTile } = kit;
 
 <InsetGroup>
-    <Row>
-        <Row.Content>
-            <Row.Title>Airplane Mode</Row.Title>
-        </Row.Content>
-        <Row.Trailing>
-            <Toggle checked={on} onChange={toggle} />
-        </Row.Trailing>
-    </Row>
-</InsetGroup>;
+    {cars.map((car) => (
+        <Row key={car.plate} onClick={() => setOpenPlate(car.plate)}>
+            <Row.Leading>
+                <IconTile icon={<CarIcon />} color={car.color} />
+            </Row.Leading>
+            <Row.Content>
+                <Row.Title>{car.name}</Row.Title>
+                <Row.Subtitle>{car.location}</Row.Subtitle>
+            </Row.Content>
+            <Row.Trailing>
+                <Row.Chevron />
+            </Row.Trailing>
+        </Row>
+    ))}
+</InsetGroup>
 ```
 
-Kit components such as `Toggle`, `Field` and `Sheet` run on the phone's React, so the app shares that single instance:
+Import `React`, `useState` and the other hooks from `./lb/react`, not from `react`. The kit components run on the phone's React, and two copies of React on one page break hooks.
 
--   `src/lb/react.ts` returns the phone's React inside the phone, and a bundled React in standalone dev.
--   `src/index.tsx` waits for the phone's `componentsLoaded` message before booting.
--   Types come from `src/lb/lbkit.d.ts`; at runtime the components come from `window.LBKit`.
+`lbkit.d.ts` is the phone's own `lbphone-components.d.ts`. When you update LB Phone, copy the new one from `lb-phone/ui/lbkit/` over it.
 
-Kit components only render **inside LB Phone**. In browser dev the app shows a short notice instead; your own markup, styles and the phone-component pop-ups still work.
+Ask Lua for data with a type for the answer:
+
+```ts
+const cars = await fetchNui<Car[]>('getCars');
+```

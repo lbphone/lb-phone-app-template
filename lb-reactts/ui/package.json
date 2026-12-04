@@ -16,7 +16,8 @@
         "start": "vite",
         "dev": "vite dev",
         "build": "vite build",
-        "serve": "vite preview"
+        "serve": "vite preview",
+        "watch": "vite build --watch"
     },
     "eslintConfig": {
         "extends": [

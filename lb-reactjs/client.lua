@@ -6,26 +6,24 @@ end
 
 local function addApp()
     local added, errorMessage = exports["lb-phone"]:AddCustomApp({
-        identifier = identifier, -- unique app identifier
+        identifier = identifier,
 
-        name = "React JS",
-        description = "Template app using React.",
+        name = "Garage React",
+        description = "Your cars, and every LB Phone component to try.",
         developer = "LB",
 
-        defaultApp = false, --  set to true, the app will automatically be added to the player's phone
-        size = 59812, -- the app size in kb
-        -- price = 0, -- OPTIONAL make players pay with in-game money to download the app
+        defaultApp = false,
+        size = 59812,
 
-        images = { -- OPTIONAL array of screenshots of the app, used for showcasing the app
+        images = {
             "https://cfx-nui-" .. GetCurrentResourceName() .. "/ui/dist/screenshot-light.png",
             "https://cfx-nui-" .. GetCurrentResourceName() .. "/ui/dist/screenshot-dark.png"
         },
 
-        ui = "http://localhost:3000",
-        -- ui = GetCurrentResourceName() .. "/ui/dist/index.html",
+        ui = GetCurrentResourceName() .. "/ui/dist/index.html",
 
         icon = "https://cfx-nui-" .. GetCurrentResourceName() .. "/ui/dist/icon.svg",
-        fixBlur = true -- set to true if you use em, rem etc instead of px in your css
+        fixBlur = true
     })
 
     if not added then
@@ -41,11 +39,37 @@ AddEventHandler("onResourceStart", function(resource)
     end
 end)
 
-local directions = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" }
-local oldYaw, oldDirection
+local cars = {
+    { plate = "LB 2041", name = "Elegy RH8", location = "Pillbox Hill", fuel = 82, color = "blue", locked = true, coords = vector2(215.0, -810.0) },
+    { plate = "LB 7730", name = "Sultan RS", location = "Impound lot", fuel = 40, color = "orange", locked = true, coords = vector2(409.0, -1623.0) },
+    { plate = "LB 0919", name = "Bati 801", location = "Vinewood Hills", fuel = 15, color = "green", locked = false, coords = vector2(-171.0, 498.0) },
+    { plate = "LB 5512", name = "Granger", location = "Sandy Shores", fuel = 64, color = "grey", locked = true, coords = vector2(1853.0, 3686.0) }
+}
 
-RegisterNUICallback("getDirection", function(data, cb)
-    cb(oldDirection)
+local function carsForApp()
+    local list = {}
+
+    for i, car in ipairs(cars) do
+        list[i] = { plate = car.plate, name = car.name, location = car.location, fuel = car.fuel, color = car.color, locked = car.locked }
+    end
+
+    return list
+end
+
+RegisterNUICallback("getCars", function(_, cb)
+    cb(carsForApp())
+end)
+
+RegisterNUICallback("findCar", function(data, cb)
+    for _, car in ipairs(cars) do
+        if car.plate == data.plate then
+            SetNewWaypoint(car.coords.x, car.coords.y)
+            cb(true)
+            return
+        end
+    end
+
+    cb(false)
 end)
 
 RegisterNUICallback("drawNotification", function(data, cb)
@@ -56,23 +80,10 @@ RegisterNUICallback("drawNotification", function(data, cb)
     cb("ok")
 end)
 
-while true do
-    Wait(25)
-
-    local yaw = math.floor(360.0 - ((GetFinalRenderedCamRot(0).z + 360.0) % 360.0) + 0.5)
-
-    if yaw == 360 then
-        yaw = 0
+RegisterCommand("refuel", function()
+    for _, car in ipairs(cars) do
+        car.fuel = 100
     end
 
-    -- get closest direction
-    if oldYaw ~= yaw then
-        oldYaw = yaw
-        oldDirection = yaw .. "° " .. directions[math.floor((yaw + 22.5) / 45.0) % 8 + 1]
-
-        exports["lb-phone"]:SendCustomAppMessage(identifier, {
-            type = "updateDirection",
-            direction = oldDirection
-        })
-    end
-end
+    exports["lb-phone"]:SendCustomAppMessage(identifier, { action = "carsUpdated", data = carsForApp() })
+end, false)

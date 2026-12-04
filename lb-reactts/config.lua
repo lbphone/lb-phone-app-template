@@ -3,6 +3,6 @@ Config = {}
 Config.Identifier = "react-ts-template"
 Config.DefaultApp = true
 
-Config.Name = "React TS"
-Config.Description = "Template app using React and TypeScript."
+Config.Name = "Garage TS"
+Config.Description = "Your cars, and every LB Phone component to try."
 Config.Developer = "LB Scripts"

@@ -157,7 +157,7 @@ type FullscreenImagedata = {
 type ColorPickerData = {
     customApp?: boolean
     defaultColor?: string
-    onSelect: (color: string) => void
+    onSelect?: (color: string) => void
     onClose?: (color: string) => void
 }
 

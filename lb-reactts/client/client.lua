@@ -2,23 +2,22 @@ while GetResourceState("lb-phone") ~= "started" do
     Wait(500)
 end
 
-Wait(1000) -- wait for the AddCustomApp export to exist
+Wait(1000)
 
 local url = GetResourceMetadata(GetCurrentResourceName(), "ui_page", 0)
 
 local function AddApp()
     local added, errorMessage = exports["lb-phone"]:AddCustomApp({
-        identifier = Config.Identifier, -- unique app identifier
+        identifier = Config.Identifier,
 
         name = Config.Name,
         description = Config.Description,
         developer = Config.Developer,
 
-        defaultApp = Config.DefaultApp, -- should the app be installed by default? this also means that you can't uninstall it
-        size = 59812, -- the app size in kb
-        -- price = 0, -- OPTIONAL: require players to pay for the app with in-game money to download it
+        defaultApp = Config.DefaultApp,
+        size = 59812,
 
-        images = { -- OPTIONAL array of screenshots of the app, used for showcasing the app
+        images = {
             "https://cfx-nui-" .. GetCurrentResourceName() .. "/ui/dist/screenshot-light.png",
             "https://cfx-nui-" .. GetCurrentResourceName() .. "/ui/dist/screenshot-dark.png"
         },
@@ -46,21 +45,37 @@ AddEventHandler("onResourceStart", function(resource)
     end
 end)
 
-local directions = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" }
-local oldYaw, currentDirection
+local cars = {
+    { plate = "LB 2041", name = "Elegy RH8", location = "Pillbox Hill", fuel = 82, color = "blue", locked = true, coords = vector2(215.0, -810.0) },
+    { plate = "LB 7730", name = "Sultan RS", location = "Impound lot", fuel = 40, color = "orange", locked = true, coords = vector2(409.0, -1623.0) },
+    { plate = "LB 0919", name = "Bati 801", location = "Vinewood Hills", fuel = 15, color = "green", locked = false, coords = vector2(-171.0, 498.0) },
+    { plate = "LB 5512", name = "Granger", location = "Sandy Shores", fuel = 64, color = "grey", locked = true, coords = vector2(1853.0, 3686.0) }
+}
 
-RegisterNUICallback("getDirection", function(data, cb)
-    cb(currentDirection)
-end)
+local function carsForApp()
+    local list = {}
 
-RegisterNUICallback("toggleCamera", function(toggle, cb)
-    if toggle then
-        exports["lb-phone"]:EnableWalkableCam()
-    else
-        exports["lb-phone"]:DisableWalkableCam()
+    for i, car in ipairs(cars) do
+        list[i] = { plate = car.plate, name = car.name, location = car.location, fuel = car.fuel, color = car.color, locked = car.locked }
     end
 
-    cb("ok")
+    return list
+end
+
+RegisterNUICallback("getCars", function(_, cb)
+    cb(carsForApp())
+end)
+
+RegisterNUICallback("findCar", function(data, cb)
+    for _, car in ipairs(cars) do
+        if car.plate == data.plate then
+            SetNewWaypoint(car.coords.x, car.coords.y)
+            cb(true)
+            return
+        end
+    end
+
+    cb(false)
 end)
 
 RegisterNUICallback("drawNotification", function(data, cb)
@@ -71,19 +86,20 @@ RegisterNUICallback("drawNotification", function(data, cb)
     cb("ok")
 end)
 
-while true do
-    Wait(25)
-
-    local yaw = math.floor(360.0 - ((GetFinalRenderedCamRot(0).z + 360.0) % 360.0) + 0.5)
-
-    if yaw == 360 then
-        yaw = 0
+RegisterCommand("refuel", function()
+    for _, car in ipairs(cars) do
+        car.fuel = 100
     end
 
-    if oldYaw ~= yaw then
-        oldYaw = yaw
-        currentDirection = yaw .. "° " .. directions[math.floor((yaw + 22.5) / 45.0) % 8 + 1]
+    SendAppMessage("carsUpdated", carsForApp())
+end, false)
 
-        SendAppMessage("updateDirection", currentDirection)
+RegisterNUICallback("toggleCamera", function(toggle, cb)
+    if toggle then
+        exports["lb-phone"]:EnableWalkableCam()
+    else
+        exports["lb-phone"]:DisableWalkableCam()
     end
-end
+
+    cb("ok")
+end)

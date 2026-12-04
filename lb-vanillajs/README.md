@@ -1,56 +1,52 @@
-# LB Phone - Vanilla JS Template
+# LB Phone template: HTML and JavaScript
 
-You can open the index.html file in your browser while editing the UI. Ensuring the script will add the app to your phone.
+The simplest way to build an app: plain HTML, CSS and JavaScript, drawn with the phone's own components. There is nothing to install and nothing to build.
 
-You need to wait for the components to load before you can use them. You can listen for the `componentsLoaded` message to know when the components are ready.
+<p align="center">
+    <img src="ui/assets/screenshot-light.png" width="300" alt="The HTML template in the phone, light mode" />
+    <img src="ui/assets/screenshot-dark.png" width="300" alt="The HTML template in the phone, dark mode" />
+</p>
 
-```js
-window.addEventListener("message", (e) => {
-	if (e.data !== "componentsLoaded") return
-	// Here you can access the components
-})
-```
+## Set up
 
-## Developing the app
+1. Copy the folder into your server's `resources` folder.
+2. `ensure` the resource, after `lb-phone`.
 
-We recommend using the [Live Server](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer) extension for VS Code when developing the app. This automatically refreshes the UI; meaning that you won't have to ensure the script/refresh the html file each time you make changes to the UI.
+## Work on it in the game
 
-To use, follow these steps:
+Edit the files in `ui`, then close and reopen the app on the phone. Restart the resource only when you change Lua.
 
-1. Install the extension
-2. Right click on the ui/index.html file, and click "Open with Live Server"
-3. Uncomment line 21 in client.lua
-4. Comment out line 22 in client.lua
+Opening `ui/index.html` in a browser shows the page in a phone frame, which helps with layout. The kit components need the phone, so they are only drawn in the game.
 
-## UI Kit
+## Files
 
-The phone registers its components as `lb-*` custom elements, so you can use them directly in `index.html`:
+| File | What it does |
+| --- | --- |
+| `client.lua` | Adds the app and answers the page |
+| `ui/index.html` | The page: one box the app is drawn into |
+| `ui/script.js` | The Garage app and its Components tab, built with `LBKit.mount` |
+| `ui/styles.css`, `ui/colors.css` | Layout and the light and dark colours |
+| `ui/dev.js`, `ui/frame.css` | The phone frame shown in a browser |
+| `ui/assets/` | The icon and the App Store screenshots |
 
-```html
-<lb-inset-group>
-    <lb-row>
-        <lb-row-content><lb-row-title>Wi-Fi</lb-row-title></lb-row-content>
-        <lb-row-trailing>
-            <lb-row-value>Home-5G</lb-row-value>
-            <lb-row-chevron></lb-row-chevron>
-        </lb-row-trailing>
-    </lb-row>
-</lb-inset-group>
-```
+## How the screen is built
 
-For interactive lists (rows with click handlers) build them with `LBKit.mount`, as in `script.js`:
+The whole app is one tree of kit components, drawn with `LBKit.mount`:
 
 ```js
-LBKit.mount(document.getElementById('list'), {
-    component: 'InsetGroup',
-    children: [
-        {
-            component: 'Row',
-            props: { onClick: openThing },
-            children: [{ component: 'Row.Content', children: [{ component: 'Row.Title', children: 'Open' }] }]
-        }
-    ]
-});
+const carRow = (car) =>
+    node('Row', { onClick: () => set({ openPlate: car.plate }) }, [
+        node('RowLeading', undefined, [node('IconTile', { icon: carIcon(), color: car.color })]),
+        node('RowContent', undefined, [text('RowTitle', car.name), text('RowSubtitle', `${car.plate} · ${car.location}`)]),
+        node('RowTrailing', undefined, [text('RowValue', car.locked ? 'Locked' : 'Open'), node('RowChevron')])
+    ]);
 ```
 
-Only the outermost `lb-*` element stays in the DOM — nested tags are compiled into it — so listen for `click`/`change` on the top-level element. Kit components only render **inside LB Phone**.
+Every change goes through `set(...)`, which updates the state and redraws the tree with `mounted.update(tree())`. Kit components only, so styling comes from the phone, light and dark included.
+
+## How it fits together
+
+- `client.lua` adds the app with `AddCustomApp`, answers the page's NUI callbacks (`getCars`, `findCar`, `drawNotification`) and sends the updated cars with `SendCustomAppMessage` when you type `/refuel`.
+- `index.html` loads `script.js` when the phone sends `componentsLoaded`, so the kit and the phone helpers are ready.
+
+See the [main README](../README.md#phone-components) for what each phone component row calls.

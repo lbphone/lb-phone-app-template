@@ -18,7 +18,7 @@ export default {
         };
     },
     mounted() {
-        this.updateTime(); // Initialize time on mount
+        this.updateTime();
         this.interval = setInterval(this.updateTime, 1000);
     },
     beforeDestroy() {
