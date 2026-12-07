@@ -1,11 +1,11 @@
 <template>
     <AppProvider>
-        <div v-if="hasKit" id="garage" ref="garage" class="demo"></div>
+        <div v-if="hasKit" ref="guide" class="guide"></div>
 
         <div v-else class="dev-notice">
-            <div class="demo-title">Garage</div>
-            <p>The LB Phone UI kit is provided by the phone at runtime.</p>
-            <p>Launch this app inside LB Phone to preview the components.</p>
+            <div class="dev-notice-title">App Guide</div>
+            <p>The guide is drawn with LB Phone’s own components, which the phone provides at runtime.</p>
+            <p>Open this app inside LB Phone to use it.</p>
         </div>
     </AppProvider>
 </template>
@@ -13,12 +13,12 @@
 <script setup>
 import { onMounted, ref } from 'vue';
 import AppProvider from './AppProvider.vue';
-import { startGarage } from './garage.js';
+import { startGuide } from './guide.js';
 
 const hasKit = !!window.LBKit;
-const garage = ref(null);
+const guide = ref(null);
 
 onMounted(() => {
-    if (hasKit) startGarage(garage.value);
+    if (hasKit) startGuide(guide.value);
 });
 </script>

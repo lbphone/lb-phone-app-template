@@ -1,11 +1,12 @@
 fx_version "cerulean"
 game "gta5"
 
-title "LB Phone - App Template"
+title "LB Phone - App Template | HTML"
 description "A template for creating apps for the LB Phone."
 author "Breze & Loaf"
 
-client_script "client.lua"
+shared_script "config.lua"
+client_script "client/**.lua"
 
 file "ui/**/*"
 

@@ -2,7 +2,7 @@
 <html>
     <head>
         <meta charset="utf-8" />
-        <title>Garage</title>
+        <title>App Guide</title>
         <link rel="stylesheet" href="styles.css" />
         <link rel="stylesheet" href="colors.css" />
         <link rel="stylesheet" href="frame.css" />
@@ -13,20 +13,22 @@
     </head>
     <body>
         <div id="phone-wrapper">
-            <div class="app" id="app">
-                <div class="demo" id="garage"></div>
-            </div>
+            <div class="app" id="app"></div>
         </div>
 
         <script src="dev.js"></script>
         <script src="script.js"></script>
         <script>
-            if (!window.invokeNative) document.getElementById('garage').innerHTML = '<p class="dev-notice">The LB Phone UI kit is provided by the phone. Open this app in LB Phone to try it.</p>';
-
+            const app = document.getElementById('app');
             const whenKitIsReady = (run) => (window.LBKit ? run() : setTimeout(() => whenKitIsReady(run), 25));
 
+            if (!window.invokeNative) {
+                app.innerHTML =
+                    '<div class="dev-notice"><div class="dev-notice-title">App Guide</div><p>The guide is drawn with LB Phone’s own components, which the phone provides at runtime.</p><p>Open this app inside LB Phone to use it.</p></div>';
+            }
+
             window.addEventListener('message', (event) => {
-                if (event.data === 'componentsLoaded') whenKitIsReady(() => startGarage(document.getElementById('garage')));
+                if (event.data === 'componentsLoaded') whenKitIsReady(() => startGuide(app));
             });
         </script>
     </body>

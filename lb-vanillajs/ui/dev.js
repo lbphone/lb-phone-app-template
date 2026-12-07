@@ -52,9 +52,4 @@ window.addEventListener('load', () => {
 
     phoneWrapper.parentNode.insertBefore(devWrapper, phoneWrapper);
     phoneWrapper.parentNode.removeChild(phoneWrapper);
-
-    const center = () => (document.getElementById('phone-wrapper').style.scale = window.innerWidth / 1920);
-    center();
-
-    window.addEventListener('resize', center);
 });

@@ -286,13 +286,15 @@ declare global {
         setGallery: (data: GalleryData) => void
         setFullscreenImage: (data: string) => void
         setHomeIndicatorVisible: (visible: boolean) => void
+        setStatusBarTone: (tone: 'auto' | 'light' | 'dark') => void
     }
     var fetchNui: <T>(eventName: string, data?: unknown, mockData?: T) => Promise<T>
     var useNuiEvent: <T>(eventName: string, cb: (data: T) => void) => void
     var formatPhoneNumber: (number: string) => string
+    var setContactModal: (number: string) => void
+    var getLocale: (path: string, format?: Record<string, string | number>) => Promise<string>
     var getSettings: () => Promise<Settings>
     var onSettingsChange: (cb: (settings: Settings) => void) => void
-    var setApp: (app: string | { name: string; data: any }) => void
     var createCall: (options: { number?: string; videoCall?: boolean; company?: string; hideNumber?: boolean }) => void
     var sendNotification: (data: {
         title: string

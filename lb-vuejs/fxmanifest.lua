@@ -5,10 +5,9 @@ title "LB Phone - App Template | Vue.js"
 description "A template for creating apps for the LB Phone."
 author "Breze & Loaf"
 
-client_script "client.lua"
+shared_script "config.lua"
+client_script "client/**.lua"
 
-files {
-    "ui/dist/**/*"
-}
+file "ui/dist/**/*"
 
 ui_page "ui/dist/index.html"

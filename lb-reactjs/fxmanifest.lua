@@ -5,7 +5,8 @@ title "LB Phone - App Template | React JS"
 description "A template for creating apps for the LB Phone."
 author "Breze & Loaf"
 
-client_script "client.lua"
+shared_script "config.lua"
+client_script "client/**.lua"
 
 file "ui/dist/**/*"
 

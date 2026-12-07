@@ -13,56 +13,161 @@ body,
 
 body {
     font-family: 'Poppins', sans-serif;
-    background-color: var(--background-primary);
-    color: var(--text-primary);
+    background-color: var(--app-bg, var(--background-primary));
+    color: var(--phone-text-primary, var(--text-primary));
 }
 
-.demo {
+.guide {
     height: 100%;
-    width: 100%;
+}
+
+.topic {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--safe-top, 4rem);
+}
+
+.topic-body {
+    flex: 1;
+    min-height: 0;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 1rem;
-    padding-top: 4rem;
-    padding-bottom: 2rem;
+    padding: 1rem 0 3rem;
 }
 
-.demo::-webkit-scrollbar {
+.topic-body > * {
+    flex-shrink: 0;
+}
+
+.topic-body::-webkit-scrollbar {
     display: none;
 }
 
-.demo-header {
-    text-align: center;
-}
-
-.demo-title {
-    font-size: 1.35rem;
-    font-weight: 700;
-    color: var(--text-primary);
-}
-
-.demo-subtitle {
-    font-size: 0.9rem;
-    color: var(--text-secondary);
-}
-
-.demo-field-row {
+.topic-inset,
+.topic-text,
+.topic-code,
+.topic-buttons {
     width: 90%;
 }
 
-.demo-field-row input {
-    width: 100%;
-    height: 3rem;
-    background-color: var(--background-highlight);
-    color: var(--text-primary);
-    border: none;
-    border-radius: 0.6rem;
-    padding: 0 1rem;
-    font-family: inherit;
-    font-size: 0.9rem;
-    outline: none;
+.topic-text {
+    padding: 0 0.5rem;
+    line-height: 1.4;
+}
+
+.ui-inset-group + .topic-text,
+.ui-inset-group + .topic-code,
+.topic-buttons + .topic-code {
+    margin-top: -0.5rem;
+}
+
+.ui-text.topic-code {
+    margin-bottom: 0.75rem;
+    padding: 0.875rem 1rem;
+    border-radius: var(--radius-sm, 0.875rem);
+    background-color: #1c1c1e;
+    color: #e5e5ea;
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 0.625rem;
+    font-weight: 400;
+    line-height: 1.55;
+    white-space: pre;
+    overflow-x: auto;
+}
+
+[data-theme='dark'] .topic-code {
+    border: max(1px, 0.0625rem) solid var(--phone-color-border);
+}
+
+.topic-code::-webkit-scrollbar {
+    display: none;
+}
+
+.topic-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.topic-slider {
+    padding: 0.25rem 1rem 0.75rem;
+}
+
+.topic-sheet {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 1.5rem 2rem;
+    text-align: center;
+}
+
+.topic-avatars,
+.topic-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.topic-actions > * {
+    flex: 1;
+}
+
+.topic-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.topic-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.topic-chat {
+    width: 90%;
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-lg, 1.625rem);
+    background-color: var(--app-secondary);
+    overflow: hidden;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+}
+
+.topic-chat-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.75rem 0.75rem 0.5rem;
+}
+
+.topic-dialpad {
+    width: 90%;
+    margin-bottom: 0.75rem;
+}
+
+.topic-gallery {
+    height: 13rem;
+    border-radius: var(--radius-lg, 1.625rem);
+    overflow: hidden;
+    margin-bottom: 0.75rem;
+}
+
+.topic-swatch {
+    display: inline-block;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    vertical-align: middle;
 }
 
 .dev-notice {
@@ -77,48 +182,16 @@ body {
     color: var(--text-secondary);
 }
 
-/* Do not edit, this allows you to view changes easily in your browser */
+.dev-notice-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
 .dev-wrapper {
     position: absolute;
-
-    bottom: 0;
-    top: 0;
-    left: 0;
-    right: 0;
-
+    inset: 0;
     margin: auto;
-
     width: 29rem;
     height: 58.5rem;
-}
-
-
-#garage > .ui-text--largeTitle,
-#garage > .ui-text--description,
-#garage > .ui-search-field {
-    width: 90%;
-}
-
-#garage > .ui-text--largeTitle {
-    margin-bottom: -0.25rem;
-}
-
-#garage > .ui-tab-switcher {
-    align-self: flex-start;
-    margin-left: 5%;
-}
-
-.ui-inset-group > .sliderInput {
-    width: auto;
-    margin: 0.25rem 1rem 0.75rem;
-}
-
-.ui-sheet-body {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.ui-sheet-body > .ui-text--navTitle {
-    margin-bottom: 1rem;
 }

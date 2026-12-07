@@ -1,10 +1,12 @@
 # LB Phone template: React
 
-Build your app in React with the phone's own components. Want types? Use [lb-reactts](../lb-reactts). New to React? Start with [lb-vanillajs](../lb-vanillajs).
+Build your app in React with the phone’s own components. Want types? Use [lb-reactts](../lb-reactts). New to React? Start with [lb-vanillajs](../lb-vanillajs).
+
+The template is the App Guide, a live tour of LB Phone’s components and features with the code for each. See the [main README](../README.md#what-the-guide-covers) for what it covers.
 
 <p align="center">
-    <img src="ui/public/screenshot-light.png" width="300" alt="The React template in the phone, light mode" />
-    <img src="ui/public/screenshot-dark.png" width="300" alt="The React template in the phone, dark mode" />
+    <img src="ui/public/screenshot-light.png" width="300" alt="The App Guide in the phone, light mode" />
+    <img src="ui/public/screenshot-dark.png" width="300" alt="The App Guide in the phone, dark mode" />
 </p>
 
 ## Set up
@@ -13,6 +15,7 @@ Build your app in React with the phone's own components. Want types? Use [lb-rea
 2. Open a terminal in the `ui` folder and run `npm install`.
 3. Run `npm run build`. The page is written to `ui/dist`, which the resource loads.
 4. `ensure` the resource, after `lb-phone`.
+5. Install the app from the App Store on the phone, or set `Config.DefaultApp = true` in `config.lua`.
 
 ## Work on it in the game
 
@@ -21,41 +24,53 @@ The UI kit is only given to pages the phone loads from your resource, so test in
 1. Run `npm run watch` in the `ui` folder. Every save rebuilds `ui/dist`.
 2. Close and reopen the app on the phone to load the new build. Restart the resource only when you change Lua.
 
-`npm run dev` still opens the page on `http://localhost:3000` in a phone frame, which helps with layout. The kit components show a notice there, because they need the phone.
+`npm run dev` opens the page on `http://localhost:3000` in a phone frame, with a notice in place of the guide, because the kit needs the phone.
 
 ## Files
 
 | File | What it does |
 | --- | --- |
-| `client.lua` | Adds the app and answers the page |
-| `ui/src/App.jsx` | The Garage app and its Components tab |
-| `ui/src/lb/react.js` | Gives you the phone's React inside the phone, and the bundled one in a browser |
-| `ui/src/index.jsx` | Waits for the phone, then starts the app |
+| `config.lua` | The app’s identifier, name and description |
+| `client/` | The Lua: adds the app, its widgets and live tray, and answers the page (see the [main README](../README.md#how-a-template-is-laid-out)) |
+| `ui/src/index.jsx` | Waits for the phone’s `componentsLoaded` message, then starts the app |
+| `ui/src/App.jsx` | Creates the navigation, opens the right page from launch data, and follows the phone’s theme and text size |
+| `ui/src/guide/routes.js` | Every page of the guide, by name |
+| `ui/src/guide/catalog.jsx` | The topics on the home page: title, colour, icon and group |
+| `ui/src/guide/pages/` | The pages, one file per group: `Kit`, `PhoneComponents`, `Features`, `Sharing` and `Lua` |
+| `ui/src/guide/Topic.jsx` | The page layout and the small pieces every page uses: `Topic`, `Section`, `ActionRow`, `InfoRow` and `Code` |
+| `ui/src/guide/hooks.js` | `useLua`, `useLuaMessage`, `useSettings` and the launch history |
+| `ui/src/lb/react.js` | Gives you the phone’s React inside the phone, and the bundled one in a browser |
 | `ui/public/` | The icon and the App Store screenshots |
 
-## How it fits together
+## Add a page
 
-- `client.lua` adds the app with `AddCustomApp`, answers the page's NUI callbacks (`getCars`, `findCar`, `drawNotification`) and sends the updated cars with `SendCustomAppMessage` when you type `/refuel`.
-- The page waits for the phone's `componentsLoaded` message before it starts, so the kit and the phone helpers are there when `App.jsx` first renders.
-- Light and dark mode follow the phone: the app reads `getSettings()` and listens to `onSettingsChange`, then sets `data-theme` on the page.
-
-See the [main README](../README.md#phone-components) for what each phone component row calls.
-
-## Use a kit component
+A page is a component. Write it in `ui/src/guide/pages/`, using the kit from `window.LBKit`:
 
 ```jsx
-const { InsetGroup, Row, Toggle } = window.LBKit;
+import React, { useState } from '../lb/react';
+import { Section, Topic, InfoRow } from '../Topic';
 
-<InsetGroup>
-    <Row>
-        <Row.Content>
-            <Row.Title>Airplane Mode</Row.Title>
-        </Row.Content>
-        <Row.Trailing>
-            <Toggle checked={airplane} onChange={() => setAirplane((value) => !value)} />
-        </Row.Trailing>
-    </Row>
-</InsetGroup>
+export function CounterPage() {
+    const { Button } = window.LBKit;
+    const [count, setCount] = useState(0);
+
+    return (
+        <Topic title="Counter" intro="A page of your own.">
+            <Section title="Count">
+                <InfoRow title="Taps" value={count} />
+            </Section>
+            <Button variant="filled" onClick={() => setCount(count + 1)}>
+                Tap
+            </Button>
+        </Topic>
+    );
+}
 ```
 
-Import `React`, `useState` and the other hooks from `./lb/react`, not from `react`. The kit components run on the phone's React, and two copies of React on one page break hooks.
+Then add it to `routes.js` as `counter: CounterPage`, and open it from anywhere with `useNavigation().push('counter')`. The back button in its navigation bar comes with `Pages`, and `pop()` and `reset('home')` move back. To list it on the home page, add it to `topics` in `catalog.jsx`.
+
+Import `React`, `useState` and the other hooks from `./lb/react`, not from `react`. The kit components run on the phone’s React, and two copies of React on one page break hooks.
+
+## Talk to Lua
+
+`useLua('widgets:get', initial)` asks a Lua callback for data when the page opens, and `useLuaMessage('widgetsUpdated', cb)` hears what Lua sends later with `SendAppMessage`. The Widgets and Live tray pages use both.
